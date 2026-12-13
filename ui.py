@@ -121,7 +121,14 @@ def draw_overlay(
     # -------------------------
 
     draw_text(
-        frame, "Q / ESC - Exit",
+        frame,
+        "G: Gallery | P: Preview | H: Tracking | I: Info",
+        MARGIN, height - 37
+    )
+    
+    
+    draw_text(
+        frame, "SPACE: Photo | B: Strip | C: Cancel | Esc: Exit",
         MARGIN, height - 15
     )
 

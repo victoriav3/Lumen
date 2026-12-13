@@ -15,6 +15,12 @@ Lumen transforms hand gestures into real-time visual effects using computer visi
 - Temporal gesture stabilisation.
 - Live hand-tracking diagnostics.
 - Fully local processing without paid APIs.
+- Single-photo capture with adjustable countdown.
+- Automatic four-photo booth strips.
+- Live capture progress indicators and camera flash.
+- High-quality JPEG export without tracking graphics.
+- Photo gallery and instant photo preview.
+- Toggleable hand-tracking graphics and diagnostic overlays.
 
 ## Gesture controls
 
@@ -44,6 +50,19 @@ Lumen transforms hand gestures into real-time visual effects using computer visi
 | OK + OK | Fisheye glasses |
 | L + Palm | Time portal |
 
+## Keyboard Controls
+
+| Key | Action |
+|---|---|
+| Space | Capture single photo |
+| B | Capture four-photo strip |
+| C | Cancel capture |
+| G | Open photo gallery |
+| P | Preview latest capture |
+| H | Toggle hand-tracking graphics |
+| I | Toggle diagnostic information |
+| Q / Esc | Exit application |
+
 ## Technologies
 
 - Python
@@ -56,7 +75,7 @@ Lumen transforms hand gestures into real-time visual effects using computer visi
 - 3D landmark-based gesture recognition using joint angles and relative distances.
 - Computational geometry and convex hull generation.
 - Dynamic binary image masking.
-- Colour-space transformations.
+- Color-space transformations.
 - Non-linear image remapping.
 - Timestamped frame buffering using a deque.
 - Temporal gesture stabilisation.
@@ -86,20 +105,6 @@ python main.py
 
 Press Q or Esc to exit.
 
-## Roadmap
-
-- [x] Real-time hand tracking
-- [x] Custom gesture recognition
-- [x] Full-screen filters
-- [x] Dynamic filter regions
-- [x] Fisheye glasses
-- [x] Gesture stabilisation
-- [x] Time portal
-- [ ] Heart and triangle-shaped filters
-- [ ] Photo capture and countdown
-- [ ] Photo booth strips
-- [ ] Video recording
-- [ ] Customisable gesture mappings
 
 ## Acknowledgements
 

@@ -8,15 +8,21 @@ from filters import apply_filter, GESTURE_FILTERS
 from ui import draw_overlay, draw_text
 from masks import create_panel, draw_panel_outline, portal
 from stabiliser import GestureStabiliser
+from photobooth import PhotoBooth
 
 
 def main():
 
     tracker = HandTracker()
     stabiliser = GestureStabiliser()
+    booth = PhotoBooth()
+
     camera = None
 
     active_filter = "NORMAL"
+
+    show_tracking = True
+    show_info = True
 
     try:
         camera = open_camera()
@@ -130,12 +136,67 @@ def main():
                     )
                 )
 
+
+            # -------------------------
+            # PHOTO BOOTH
+            # -------------------------
+
+
+            # Preserve the global filter
+            # during the countdown
+            if (
+                booth.counting
+                and hand_count < 2
+                and not booth.strip_mode
+            ):
+
+                active_filter = booth.locked_filter
+
+                output = apply_filter(
+                    frame, active_filter
+                )
+
+                mode = "PHOTO COUNTDOWN"
+
+            # Save the clean filtered image
+            booth.update(output)
+
+
             # -------------------------
             # DRAW HAND SKELETONS
             # -------------------------
 
-            draw_panel_outline(output, polygon)
-            tracker.draw(output, result)
+            
+            if show_tracking:
+
+                draw_panel_outline(output, polygon)
+
+                tracker.draw(output, result)
+
+                for i, hand in enumerate(
+                    result.hand_landmarks
+                ):
+
+                    wrist = hand[0]
+
+                    x = int(wrist.x * width)
+                    y = int(wrist.y * height)
+
+                    info = hand_info[i]
+
+                    label = (
+                        f"{info['hand']}: "
+                        f"{info['gesture']}"
+                    )
+
+                    draw_text(
+                        output,
+                        label,
+                        max(10, min(width - 180, x - 60)),
+                        max(15, min(height - 15, y + 25)),
+                        size=0.5
+                    )
+
 
             # -------------------------
             # DRAW WRIST LABELS
@@ -169,24 +230,71 @@ def main():
             # DRAW CAMERA OVERLAY
             # -------------------------
 
-            display = draw_overlay(
-                output,
-                hand_count,
-                mode,
-                active_filter,
-                hand_info
-            )
+            if show_info:
+
+                display = draw_overlay(
+                    output,
+                    hand_count,
+                    mode,
+                    active_filter,
+                    hand_info
+                )
+
+            else:
+
+                display = output
 
             # -------------------------
             # DISPLAY
             # -------------------------
 
+            display = booth.draw(display)
             cv2.imshow("Lumen", display)
+
 
             key = cv2.waitKey(1) & 0xFF
 
-            if key in (ord("q"), 27):
+            # Space: take photo
+            if key == 32:
+
+                capture_filter = (
+                    active_filter
+                    if hand_count < 2
+                    else "NORMAL"
+                )
+
+                booth.start(capture_filter)
+
+            # B: start photo strip
+            elif key == ord("b"):
+                booth.start_strip()
+            
+                        # G: open gallery
+            elif key == ord("g"):
+                booth.open_gallery()
+
+            # P: preview latest photo
+            elif key == ord("p"):
+                booth.preview_latest()
+
+            # H: toggle tracking graphics
+            elif key == ord("h"):
+                show_tracking = not show_tracking
+
+            # I: toggle information
+            elif key == ord("i"):
+                show_info = not show_info
+            
+            # C: cancel countdown
+            elif key == ord("c"):
+
+                booth.cancel()
+
+            # Q or Escape: quit
+            elif key in (ord("q"), 27):
+
                 break
+
 
     finally:
 
